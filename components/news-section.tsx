@@ -35,7 +35,7 @@ export function NewsSection() {
         const res = await fetch('/api/news');
         if (!res.ok) throw new Error('Erro ao buscar notícias');
         const data: NewsItem[] = await res.json();
-        if(data)
+        if (data.length > 0)
           setNews(data);
       } catch (err) {
         console.error(err);

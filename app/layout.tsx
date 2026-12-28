@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
 import { Nothing_You_Could_Do } from 'next/font/google';
-import { Analytics } from '@vercel/analytics/next';
 import { Suspense } from 'react';
 import { PageTransition } from '@/components/page-transition';
 import './globals.css';
@@ -37,7 +36,6 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <PageTransition>{children}</PageTransition>
         </Suspense>
-        <Analytics />
       </body>
     </html>
   );

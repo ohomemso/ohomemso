@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getYouTubeId, videos } from '@/lib/videography';
 
-export const revalidate = 0;
+export const dynamic = 'force-static';
 
 type Availability = 'private' | 'available' | 'unknown';
 
@@ -13,7 +13,6 @@ async function getVideoAvailability(videoId: string): Promise<Availability> {
         'User-Agent':
           'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
       },
-      next: { revalidate: 60 },
     });
 
     if (!response.ok) return 'unknown';
@@ -48,7 +47,5 @@ export async function GET() {
   const validStatuses = statuses.filter((status): status is readonly [string, Availability] => status !== null);
   const availabilityById = Object.fromEntries(validStatuses);
 
-  return NextResponse.json(availabilityById, {
-    headers: { 'Cache-Control': 'no-store' },
-  });
+  return NextResponse.json(availabilityById);
 }

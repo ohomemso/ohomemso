@@ -1,9 +1,16 @@
 import { NewsItem } from '@/types/news';
 import { NextResponse } from 'next/server';
 
+export const dynamic = 'force-static';
+
 export async function GET() {
   const NOTION_TOKEN = process.env.NOTION_TOKEN;
   const DATABASE_ID = process.env.NOTION_DATABASE_NEWS_ID;
+
+  if (!NOTION_TOKEN || !DATABASE_ID) {
+    console.warn('Variáveis do Notion ausentes: gerando lista vazia.');
+    return NextResponse.json([]);
+  }
 
   console.log('Iniciando fetch na Notion API...');
   const res = await fetch('https://api.notion.com/v1/databases/' + DATABASE_ID + '/query', {
@@ -18,20 +25,18 @@ export async function GET() {
       sorts: [{ property: 'Data', direction: 'descending' }],
       page_size: 10,
     }),
-    // Recomendado: cache no server se fizer sentido
-    next: { revalidate: 0 },
   });
 
   if (!res.ok) {
     const error = await res.text();
     console.error('Erro ao buscar dados da Notion API:', error);
-    return NextResponse.json({ error }, { status: res.status });
+    throw new Error(`Notion API respondeu ${res.status}`);
   }
 
   const data = await res.json();
 
   if (!data.results) {
-    return NextResponse.json({ error: 'Formato de dados inesperado' }, { status: 500 });
+    throw new Error('Formato de dados inesperado');
   }
 
   // Mapeia os campos do seu schema:
